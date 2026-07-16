@@ -24,7 +24,8 @@
   #title .mark{font-size:200px;filter:drop-shadow(0 6px 16px #0009);} #title h1{margin:0;font-size:150px;color:var(--gold);text-shadow:0 5px 0 #00000050,0 0 60px #e8c46a44;}
   #title .sub{color:var(--muted);font-size:46px;letter-spacing:14px;} #title .start{margin-top:36px;font-size:64px;font-weight:800;padding:36px 120px;border:0;border-radius:36px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2a05;box-shadow:0 16px 0 #9c7c2c;cursor:pointer;animation:pulse 1.8s ease-in-out infinite;}
   #title .hint{color:#8678ad;font-size:40px;animation:blink 1.8s ease-in-out infinite;}
-  #login{position:absolute;inset:0;z-index:101;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:radial-gradient(120% 80% at 50% 20%,#2a2042 0%,#0e0b16 72%);padding:64px;}
+  #login{position:absolute;inset:0;z-index:101;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:linear-gradient(180deg,#0e0b1699 0%,#0e0b16dd 58%,#0e0b16f5 100%),url(assets/ui/title_splash_charlotte.png) center/cover no-repeat #0e0b16;padding:64px;}
+  #login .logo{width:min(66%,480px);height:auto;filter:drop-shadow(0 6px 18px #000c);margin-bottom:4px;}
   #login.show{display:flex;}
   #login .mark{font-size:150px;filter:drop-shadow(0 6px 16px #0009);} #login h1{margin:0;font-size:96px;color:var(--gold);text-shadow:0 4px 0 #00000050,0 0 50px #e8c46a44;}
   #login .lg-box{display:flex;flex-direction:column;gap:22px;width:100%;max-width:640px;margin-top:20px;}
@@ -543,8 +544,8 @@
 </head>
 <body>
 <div id="stage">
-  <div id="title" onclick="startGame()"><img class="logo" src="assets/ui/game_logo_steal_and_shot.png" alt="STEAL & SHOT" onerror="this.outerHTML='<div class=&quot;mark&quot;>🎩</div><h1>스틸 앤 샷</h1><div class=&quot;sub&quot;>STEAL &amp; SHOT</div>'"><div class="btm"><button class="start" onclick="event.stopPropagation();startGame()">오늘 밤 영업 시작</button><div class="hint">화면을 탭하면 시작해요</div></div></div>
-  <div id="login"><div class="mark">🎩</div><h1>스틸 앤 샷</h1>
+  <div id="title" onclick="titleUnlock()"><img class="logo" src="assets/ui/game_logo_steal_and_shot.png" alt="STEAL & SHOT" onerror="this.outerHTML='<div class=&quot;mark&quot;>🎩</div><h1>스틸 앤 샷</h1><div class=&quot;sub&quot;>STEAL &amp; SHOT</div>'"><div class="btm"><button class="start" onclick="event.stopPropagation();startGame()">오늘 밤 영업 시작</button><div class="hint" id="title-hint">화면을 탭하면 음악이 흘러요 · 아래 버튼으로 시작</div></div></div>
+  <div id="login"><img class="logo" src="assets/ui/game_logo_steal_and_shot.png" alt="STEAL & SHOT" onerror="this.outerHTML='<div class=&quot;mark&quot;>🎩</div><h1>스틸 앤 샷</h1>'">
     <div class="lg-box">
       <input id="lg-id" placeholder="아이디" autocomplete="off" autocapitalize="off" maxlength="16">
       <input id="lg-pw" type="password" placeholder="비밀번호" autocomplete="off" maxlength="24">
@@ -695,9 +696,11 @@ function bindAudioPop(){ const btn=$('bgm-btn'); if(!btn)return; const b=$('ap-b
   if(bm)bm.onclick=(e)=>{ e.stopPropagation(); bgmSetMute(!G.bgmMute); refreshAudioPop(); };
   if(sm)sm.onclick=(e)=>{ e.stopPropagation(); ensureAudioCfg(); G.sfxMute=!G.sfxMute; save(); refreshAudioPop(); updateBgmBtn(); if(!G.sfxMute)sfx('coin'); };
   refreshAudioPop(); }
+function titleUnlock(){ try{ bgmPlay('main'); updateBgmBtn(); }catch(_){}   // 타이틀 화면 탭=BGM만 재생(타이틀 유지, 시작은 버튼)
+  const h=$('title-hint'); if(h)h.textContent=G.bgmMute?'음소거 중 · 아래 버튼으로 시작':'♪ 음악 재생 중 · 아래 버튼으로 시작'; }
 let started=false; function startGame(){const t=$('title');if(!t||started)return;started=true;bgmPlay('main');updateBgmBtn();t.classList.add('hide');setTimeout(()=>{t.style.display='none';try{tutStart();}catch(e){}},520);}
 /* ── 로그인/회원가입/로그아웃 ── */
-function showLogin(){ const l=$('login'); if(l)l.classList.add('show'); const idEl=$('lg-id'); if(idEl)setTimeout(()=>idEl.focus(),60); }
+function showLogin(){ const l=$('login'); if(l)l.classList.add('show'); const idEl=$('lg-id'); if(idEl)setTimeout(()=>idEl.focus(),60); }   // BGM은 첫 제스처에 전역 언락 리스너가 시작(로그인/타이틀 공통)
 function lgMsg(m){ const e=$('lg-msg'); if(e)e.textContent=m||''; }
 function enterAccount(id){ localStorage.setItem('sns_cur',id); location.reload(); }   // 리로드로 해당 계정 세이브 재초기화
 function doLogin(){ const id=($('lg-id').value||'').trim(), pw=$('lg-pw').value||''; if(!id||!pw){lgMsg('아이디와 비밀번호를 입력하세요');return;}
@@ -2799,7 +2802,7 @@ function tabTut(tab){ if(window.__tutOn||!TABTUT[tab])return; if(!G.tabTut)G.tab
   e.style.display='flex'; }
 
 ensureAudioCfg(); normalizeLoot(); render(); checkOffline(); updateBgmBtn();
-{ const unlock=()=>{ actx(); if(!G.bgmMute&&!_bgmCur)bgmPlay(_bgmWant||'main'); };   // 자동재생 정책: 첫 제스처에 오디오 언락+메인BGM(타이틀부터)
+{ const unlock=()=>{ actx(); if(!G.bgmMute && (!_bgmCur || (_bgm[_bgmCur]&&_bgm[_bgmCur].paused))) bgmPlay(_bgmWant||'main'); };   // 자동재생 정책: 첫 제스처에 오디오 언락+메인BGM(타이틀/로그인부터). 멈춘 트랙이면 재시도(선차단된 play 복구)
   ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,unlock));
   document.addEventListener('click',(e)=>{ const p=$('audio-pop'); if(p&&p.classList.contains('on'))p.classList.remove('on'); if(e.target.closest('button,.btn,[data-act],[data-stab]'))sfx('click'); }); }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
