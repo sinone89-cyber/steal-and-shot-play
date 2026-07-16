@@ -1,0 +1,15 @@
+{
+  "name": "스틸 앤 샷",
+  "short_name": "스틸앤샷",
+  "description": "괴도들이 훔쳐온 장물을 파는 상점",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14101c",
+  "theme_color": "#14101c",
+  "icons": [
+    { "src": "assets/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
